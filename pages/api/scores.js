@@ -1,8 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 
+// Database configuration - set to false to disable database operations
+const USE_DATABASE = false
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-const supabase = createClient(supabaseUrl, supabaseKey)
+const supabase = USE_DATABASE ? createClient(supabaseUrl, supabaseKey) : null
 
 export default async function handler (req, res) {
   console.log('API Request:', {
@@ -10,6 +13,24 @@ export default async function handler (req, res) {
     query: req.query,
     body: req.method === 'POST' ? req.body : undefined
   })
+
+  // If database is disabled, return early with appropriate responses
+  if (!USE_DATABASE) {
+    if (req.method === 'POST') {
+      // Database is disabled, just return success
+      return res.status(201).json({ message: 'Database disabled - score not saved' })
+    } else if (req.method === 'GET') {
+      const { type } = req.query
+      // Return empty arrays for score queries since we can't get them from database
+      if (type === 'level_scores' || type === 'phase_scores') {
+        return res.status(200).json([])
+      }
+      if (type === 'user_phase_scores') {
+        return res.status(200).json({ totalScore: 0 })
+      }
+    }
+    return res.status(405).json({ message: 'Method not allowed' })
+  }
 
   if (req.method === 'POST') {
     const {

@@ -2,6 +2,12 @@
 
 import React, { useEffect, useState } from 'react'
 import { totalOptimalScore, phaseEnds, phaseNames } from '../utils/levelManager'
+import { USE_DATABASE } from '../utils/dbConfig'
+import {
+  getUserPhaseScores,
+  savePhaseScore,
+  getPhaseScores
+} from '../utils/localStorageScores'
 
 interface WelcomeScreenProps {
   onStart: () => void
@@ -188,47 +194,69 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       const previousPhase = phase - 1
 
       try {
-        // First get the user's total score for this phase from the scores table
-        const response = await fetch(
-          `/api/scores?type=user_phase_scores&phase=${phase}&user_id=${user_id}`
-        )
+        let data: { totalScore: number }
+        let scores: number[] = []
 
-        if (!response.ok) {
-          const errorData = await response.json()
-          console.error('API Error:', {
-            status: response.status,
-            statusText: response.statusText,
-            error: errorData
-          })
-          throw new Error(`Failed to fetch user scores: ${response.statusText}`)
-        }
+        if (!USE_DATABASE) {
+          // Use localStorage instead
+          data = getUserPhaseScores(user_id, phase)
+          console.log('Received score data from localStorage:', data)
 
-        const data = await response.json()
-        console.log('Received score data:', data)
-
-        // Submit this score to phase_scores
-        await fetch('/api/scores', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+          // Save this score to phase_scores in localStorage
+          savePhaseScore({
             phase: phase,
             score: data.totalScore,
             user_id,
             version: 0
           })
-        })
 
-        // Get all phase scores to calculate percentile
-        const phaseResponse = await fetch(
-          `/api/scores?type=phase_scores&phase=${previousPhase}&version=0`
-        )
-        if (!phaseResponse.ok) {
-          console.error('Failed to fetch phase scores')
-          setPhaseScore({ totalScore: data.totalScore, percentile: null })
-          return
+          // Get phase scores for percentile calculation (from localStorage)
+          // Note: percentile will be null since we only have one user's scores locally
+          scores = getPhaseScores(previousPhase, 0)
+        } else {
+          // Use database (original logic)
+          const response = await fetch(
+            `/api/scores?type=user_phase_scores&phase=${phase}&user_id=${user_id}`
+          )
+
+          if (!response.ok) {
+            const errorData = await response.json()
+            console.error('API Error:', {
+              status: response.status,
+              statusText: response.statusText,
+              error: errorData
+            })
+            throw new Error(`Failed to fetch user scores: ${response.statusText}`)
+          }
+
+          data = await response.json()
+          console.log('Received score data:', data)
+
+          // Submit this score to phase_scores
+          await fetch('/api/scores', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              phase: phase,
+              score: data.totalScore,
+              user_id,
+              version: 0
+            })
+          })
+
+          // Get all phase scores to calculate percentile
+          const phaseResponse = await fetch(
+            `/api/scores?type=phase_scores&phase=${previousPhase}&version=0`
+          )
+          if (!phaseResponse.ok) {
+            console.error('Failed to fetch phase scores')
+            setPhaseScore({ totalScore: data.totalScore, percentile: null })
+            return
+          }
+          scores = await phaseResponse.json()
         }
-        const scores: number[] = await phaseResponse.json()
 
+        // Calculate percentile (only works if we have multiple scores)
         const rank = scores.filter(score => score < data.totalScore).length
         const percentile =
           scores.length > 1 ? (rank / scores.length) * 100 : null

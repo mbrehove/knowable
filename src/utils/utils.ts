@@ -1,3 +1,6 @@
+import { USE_DATABASE } from './dbConfig'
+import { saveScore, getLevelScores } from './localStorageScores'
+
 function getRandomInt (min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
@@ -67,6 +70,11 @@ export const fetchScores = async (
   level_ind: number,
   version: number
 ): Promise<number[]> => {
+  if (!USE_DATABASE) {
+    // Use localStorage instead
+    return getLevelScores(level_ind, version)
+  }
+
   const response = await fetch(
     `/api/scores?type=level_scores&level_ind=${level_ind}&version=${version}`
   )
@@ -77,6 +85,13 @@ export const fetchScores = async (
 }
 
 export const submitScore = async (data: ScoreSubmission): Promise<void> => {
+  if (!USE_DATABASE) {
+    // Use localStorage instead
+    saveScore(data)
+    console.log('Score saved to localStorage successfully')
+    return
+  }
+
   const response = await fetch('/api/scores', {
     method: 'POST',
     headers: {
