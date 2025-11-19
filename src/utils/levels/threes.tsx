@@ -19,10 +19,11 @@ export const createThreesConfig = ({
 }: CreateLevelConfigParams): LevelConfig => {
   const zeroKey = Math.random() > 0.5 ? 'ArrowRight' : 'ArrowLeft'
   const pointKey = zeroKey === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight'
-  const optimalScore = (maxSteps / 3) * 2
+  const pointKeyValue = 2
+  const optimalScore = (maxSteps / 3) * 2 * pointKeyValue
   const maxScore = optimalScore
   const noise = getNoise(noiseLevel, maxSteps)
-  const pointKeyValue = 2
+  
 
   return {
     scoringLogic: (

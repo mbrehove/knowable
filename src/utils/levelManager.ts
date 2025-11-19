@@ -10,6 +10,7 @@ import { createSpeedConfig, speedAdvice } from './levels/speed'
 import { createInvestConfig, investAdvice } from './levels/invest'
 import { createRandomConfig, randomAdvice } from './levels/random'
 import { createThreesConfig, threesAdvice } from './levels/threes'
+import { createFoldConfig, foldAdvice } from './levels/fold'
 import { shuffleArray } from './utils'
 
 let phase2Order: number[] | null = null
@@ -27,7 +28,8 @@ const levelConfigs = [
   createUpDownConfig,
   createNegateConfig,
   createThreesConfig,
-  createRandomConfig
+  createFoldConfig,
+  createRandomConfig,
 ]
 
 export const levelAdvice: AdviceQuote[] = [
@@ -41,6 +43,7 @@ export const levelAdvice: AdviceQuote[] = [
   upDownAdvice,
   negateAdvice,
   threesAdvice,
+  foldAdvice,
   randomAdvice
 ]
 

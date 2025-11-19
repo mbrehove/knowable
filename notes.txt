@@ -30,3 +30,12 @@ I made an account on suprabase. Made my scores table schema.
 Got the environment variables from https://supabase.com/docs/guides/getting-started/quickstarts/nextjs
 
 Make sure to run with `npm run dev` for changes to take effect
+
+
+For editing the photos use photopea.com
+Crop to a square (Crop tool = 'C')
+Make black and white 
+Select the subject with the 'select subject' button. Adjust Tolerence till the selection is good
+Invert the selection (CMD-SHIFT-I)
+Delete
+Save as svg in public/advice_images/square/
