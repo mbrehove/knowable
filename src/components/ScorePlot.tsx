@@ -151,7 +151,9 @@ const ScorePlot: React.FC<ScorePlotProps> = ({
               tick={{ className: 'axis-tick' }}
               stroke='#333333'
             />
-            <Tooltip />
+            {/* No tooltip on touch devices: there's no hover, so it gets
+                stuck on screen after a swipe */}
+            {!isMobile && <Tooltip />}
             <Line
               type='monotone'
               dataKey='y'

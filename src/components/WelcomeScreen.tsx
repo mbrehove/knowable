@@ -1,7 +1,12 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
-import { totalOptimalScore, phaseEnds, phaseNames } from '../utils/levelManager'
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  totalOptimalScore,
+  phaseEnds,
+  phaseNames,
+  winFraction
+} from '../utils/levelManager'
 import { USE_DATABASE } from '../utils/dbConfig'
 import {
   getUserPhaseScores,
@@ -18,6 +23,7 @@ interface WelcomeScreenProps {
 interface PhaseScore {
   totalScore: number
   percentile: number | undefined | null
+  levelsWon?: number
 }
 
 // New component for phase content
@@ -53,9 +59,10 @@ const PhaseContent: React.FC<{
     )
   }
 
-  const { totalScore, percentile } = score || {
+  const { totalScore, percentile, levelsWon } = score || {
     totalScore: 0,
-    percentile: undefined
+    percentile: undefined,
+    levelsWon: undefined
   }
   const percentileElement = percentile !== null && percentile !== undefined && (
     <p className='percentile'>
@@ -64,6 +71,24 @@ const PhaseContent: React.FC<{
       what counts.
     </p>
   )
+
+  // The completed phase is `phase`; how many levels did it have?
+  const levelsInPhase = phaseEnds[phase - 1] - (phase >= 2 ? phaseEnds[phase - 2] : 0)
+  const levelsNeeded = Math.ceil(levelsInPhase * winFraction - 1e-9)
+  const wonPhase = levelsWon !== undefined && levelsWon >= levelsNeeded
+  const winElement =
+    levelsWon !== undefined &&
+    (wonPhase ? (
+      <p className='phase-win'>
+        Congratulations — you beat <strong>{levelsWon}</strong> of the{' '}
+        {levelsInPhase} levels and <strong>won the phase!</strong>
+      </p>
+    ) : (
+      <p className='phase-win'>
+        You beat <strong>{levelsWon}</strong> of the {levelsInPhase} levels.
+        Beat {levelsNeeded} to win a phase.
+      </p>
+    ))
 
   if (phase === 1) {
     return (
@@ -79,6 +104,7 @@ const PhaseContent: React.FC<{
             score of <strong>{totalScore}</strong> out of a possible{' '}
             <strong>{totalOptimalScore}</strong>.
           </p>
+          {winElement}
           {percentileElement}
           <p>
             You've played all the levels and heard all the advie. But in life
@@ -102,6 +128,7 @@ const PhaseContent: React.FC<{
           Part 2: Experience
         </h1>
         <div className='welcome-content'>
+          {winElement}
           <p>
             You're starting to get how this works now. It takes some time to
             figure out what advice to use. We all need to figure out what works
@@ -126,6 +153,7 @@ const PhaseContent: React.FC<{
             of <strong>{totalScore}</strong> out of a possible{' '}
             <strong>{totalOptimalScore}</strong>.
           </p>
+          {winElement}
           {percentileElement}
           <p>
             So far you've been able to see the results of your choices pretty
@@ -152,6 +180,7 @@ const PhaseContent: React.FC<{
           score of <strong>{totalScore}</strong> out of a possible{' '}
           <strong>{totalOptimalScore}</strong>.
         </p>
+        {winElement}
         {percentileElement}
         <p>I hope you enjoyed playing. Keep making good choices.</p>
       </div>
@@ -166,6 +195,14 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 }) => {
   const [phaseScore, setPhaseScore] = useState<PhaseScore | null>(null)
   const [isMobile, setIsMobile] = useState(false)
+  const mountTimeRef = useRef(Date.now())
+
+  // Ignore activations right after mount so a held/repeated Enter key from
+  // the previous screen can't skip past the welcome screen.
+  const handleStart = () => {
+    if (Date.now() - mountTimeRef.current < 300) return
+    onStart()
+  }
   const foundPhase = phaseEnds.findIndex(endLevel => level <= endLevel)
   const phase = foundPhase === -1 ? phaseEnds.length : foundPhase // phaseEnds.length is the game end
 
@@ -194,7 +231,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       const previousPhase = phase - 1
 
       try {
-        let data: { totalScore: number }
+        let data: { totalScore: number; levelsWon?: number }
         let scores: number[] = []
 
         if (!USE_DATABASE) {
@@ -267,7 +304,11 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           scores
         })
 
-        setPhaseScore({ totalScore: data.totalScore, percentile })
+        setPhaseScore({
+          totalScore: data.totalScore,
+          percentile,
+          levelsWon: data.levelsWon
+        })
       } catch (error) {
         console.error('Error:', error)
       }
@@ -304,7 +345,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         <div className='button-container'>
           {!isGameEnd && (
             <>
-              <button onClick={onStart} autoFocus>
+              <button onClick={handleStart} autoFocus>
                 {isMobile ? 'Tap to start' : 'Press Enter to Continue'}
               </button>
               {onSkip && phase < phaseEnds.length - 1 && (

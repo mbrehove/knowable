@@ -27,7 +27,7 @@ export const createFoldConfig = ({
   // Score after reset: 0
   // Score after reset: 2 * (maxSteps - resetAt)
   const optimalScore = 2 * (resetAt - 1) + 2 * (maxSteps - resetAt)
-  const maxScore = 2 * maxSteps // If no reset happened
+  const maxScore = 2 * maxSteps - 2
   const noise = getNoise(noiseLevel, maxSteps)
 
   return {

@@ -266,6 +266,12 @@
 @media (max-width: 768px) {
   .menuButton {
     display: flex;
+    /* Tuck into the free corner beside the centered title so it doesn't
+       cover the "Swipe in any direction" line */
+    top: max(0.25rem, env(safe-area-inset-top));
+    left: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.9rem;
   }
 
   .closeButton {

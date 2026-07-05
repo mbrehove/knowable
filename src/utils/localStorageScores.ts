@@ -1,5 +1,6 @@
 // LocalStorage-based score storage
 // This replicates the database functionality using browser localStorage
+import { winFraction } from './levelManager'
 
 interface StoredScore {
   level_ind: number
@@ -62,7 +63,7 @@ export const saveScore = (scoreData: {
 export const getUserPhaseScores = (
   user_id: string,
   phase: number
-): { totalScore: number } => {
+): { totalScore: number; levelsWon: number } => {
   const scores = getStoredScores()
 
   // Filter by user and phase
@@ -71,21 +72,22 @@ export const getUserPhaseScores = (
   )
 
   // Get only the most recent score for each level
-  const latestScores = new Map<number, number>()
+  const latestScores = new Map<number, StoredScore>()
   userScores
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .forEach(score => {
       if (!latestScores.has(score.level)) {
-        latestScores.set(score.level, score.score)
+        latestScores.set(score.level, score)
       }
     })
 
-  const totalScore = Array.from(latestScores.values()).reduce(
-    (sum, score) => sum + score,
-    0
-  )
+  const latest = Array.from(latestScores.values())
+  const totalScore = latest.reduce((sum, score) => sum + score.score, 0)
+  const levelsWon = latest.filter(
+    score => score.percent >= winFraction * 100
+  ).length
 
-  return { totalScore }
+  return { totalScore, levelsWon }
 }
 
 // Get all scores for a specific level_ind and version

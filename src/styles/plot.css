@@ -94,6 +94,13 @@
 
 /* Media queries for mobile */
 @media (max-width: 768px) {
+  /* On tall phones don't let the plot stretch far beyond a square —
+     it distorts the score line and dwarfs the background image.
+     (This file loads after responsive.css, so the cap must live here.) */
+  .plot-section {
+    max-height: 115vw;
+  }
+
   .score-display {
     font-size: 1rem;
     margin: 5px 0;

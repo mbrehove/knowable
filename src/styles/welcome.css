@@ -23,6 +23,10 @@
   overflow: hidden;
 }
 
+.phase-win {
+  font-weight: 700;
+}
+
 .welcome-content {
   overflow-y: auto;
   margin: 10px 0;

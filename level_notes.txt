@@ -1,0 +1,14 @@
+Level, max Points, known, %
+fixed,  24,         21
+swap,   24,         15
+same,   66,         55
+alter,  66,         55
+invest, 36,         31
+nsecond,60,         55
+fast,   60,         52
+updown, 48,         47
+negate, 22,         20
+threes, 16,         14
+hold,   22,         16
+random, 24,         24
+

@@ -49,6 +49,9 @@ export const levelAdvice: AdviceQuote[] = [
 
 export const globalMaxSteps = 12
 export const noiseLevel = 1
+// A level is won at >= 2/3 of its max score; a phase is won by winning
+// >= 2/3 of its levels.
+export const winFraction = 2 / 3
 export const numConfigs = levelConfigs.length
 export const nPhase2Levels = 4
 export const phaseEnds = [

@@ -7,6 +7,7 @@ import AdvicePanel from './AdvicePanel' // Add this import
 import { LevelData } from './GameScreen'
 import { LevelConfig } from '../utils/types'
 import { calculatePercentile, fetchScores, submitScore } from '../utils/utils'
+import { winFraction } from '../utils/levelManager'
 
 interface LevelCompleteScreenProps {
   level: number
@@ -31,6 +32,7 @@ const LevelCompleteScreen: React.FC<LevelCompleteScreenProps> = ({
   const screenRef = useRef<HTMLDivElement>(null)
   const currentScore = points[points.length - 1]?.y || 0
   const percentScore = (currentScore / config.maxScore) * 100
+  const wonLevel = currentScore >= winFraction * config.maxScore
 
   // Calculate accuracy array using the config's accuracy function
   const accuracyArray = config.accuracy(points, keyHistory)
@@ -51,6 +53,10 @@ const LevelCompleteScreen: React.FC<LevelCompleteScreenProps> = ({
   const handleKeyPress = useCallback(
     (event: KeyboardEvent) => {
       if (event.key === 'Enter' || event.key === ' ') {
+        // Prevent the browser's default button activation: without this, the
+        // same keypress also "clicks" the autofocused button on the next
+        // screen, silently skipping the phase welcome screens.
+        event.preventDefault()
         onNextLevel()
       }
     },
@@ -179,6 +185,12 @@ const LevelCompleteScreen: React.FC<LevelCompleteScreenProps> = ({
           onClick={isMobile ? handleTap : undefined}
         >
           <h2 className='title'>Level {level} Complete</h2>
+
+          {wonLevel && (
+            <p className='win-message'>
+              Congratulations — you won this level!
+            </p>
+          )}
 
           {config.advice.image && (
             <div className='mobile-advice-text'>
