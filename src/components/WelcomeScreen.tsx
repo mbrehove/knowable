@@ -196,18 +196,18 @@ const PhaseContent: React.FC<{
       </h1>
       <div className='welcome-content'>
         <p>
-          Congratulations! You completed <strong>Part 3: Wisdom</strong> with a
+          You completed <strong>Part 3: Wisdom</strong> with a
           score of <strong>{totalScore}</strong> out of a possible{' '}
           <strong>{totalOptimalScore}</strong>.{' '}
           {levelsWon !== undefined &&
             (wonPhase ? (
-              <span className='phase-win'>
-                You won <strong>{levelsWon}</strong> of the{' '}
-                {levelsInPhase} levels, even with{' '} life&apos;s chao thrown in! That takes some doing. May you be as wise in life as you have been here. 
+              <span>
+                <strong>Congratulations!</strong> You won <strong>{levelsWon}</strong> of the{' '}
+                {levelsInPhase} levels, even with{' '} life&apos;s chaos thrown in! That takes some doing. May you be as wise in life as you have been here. 
               </span>
             ) : (
-              <span className='phase-win'>
-                You succeeded at <strong>{levelsWon}</strong> of the{' '}
+              <span>
+                You won <strong>{levelsWon}</strong> of the{' '}
                 {levelsInPhase} levels. You can't live your life again, but you can play this game again and try to win {levelsNeeded}/{levelsInPhase} to make this part a success. 
               </span>
             ))}

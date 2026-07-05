@@ -1,36 +1,30 @@
 import { USE_DATABASE } from './dbConfig'
 import { saveScore, getLevelScores } from './localStorageScores'
 
-function getRandomInt (min: number, max: number) {
-  return Math.floor(Math.random() * (max - min + 1)) + min
-}
-
 export function getNoise (level: number, length: number = 12) {
   if (length <= 0) return []
-  if (length === 1) return [0]
+  if (level === 0) return new Array(length).fill(0)
 
-  const result = []
-  let currentSum = 0
-
-  for (let i = 0; i < length; i++) {
-    const remaining = length - i - 1
-    // For the remaining numbers, the sum they can achieve lies between -remaining*level and remaining*level.
-    // To eventually reach a total sum of 0, the next number x must satisfy:
-    //   currentSum + x + [minPossible, maxPossible] contains 0.
-    // That is, x must be in the interval [-remaining*level - currentSum, remaining*level - currentSum].
-    const lowerBound = Math.max(-level, -remaining * level - currentSum)
-    const upperBound = Math.min(level, remaining * level - currentSum)
-
-    if (lowerBound > upperBound) {
-      throw new Error('No valid solution exists with the given parameters.')
-    }
-
-    const x = getRandomInt(lowerBound, upperBound)
-    result.push(x)
-    currentSum += x
+  // Each pattern sums to zero so the total noise cancels out.
+  const patterns: Record<number, number[]> = {
+    1: [-1, 0, 1],
+    3: [-3, -2, -1, 1, 2, 3]
+  }
+  const pattern = patterns[level]
+  if (!pattern) {
+    throw new Error(`getNoise only supports levels 0, 1, or 3, got ${level}`)
+  }
+  if (length % pattern.length !== 0) {
+    throw new Error(
+      `Length ${length} is not divisible by the noise pattern length ${pattern.length} for level ${level}`
+    )
   }
 
-  return result
+  const result: number[] = []
+  for (let i = 0; i < length / pattern.length; i++) {
+    result.push(...pattern)
+  }
+  return shuffleArray(result)
 }
 
 // Add this utility function to handle array shuffling
