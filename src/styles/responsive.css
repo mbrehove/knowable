@@ -26,11 +26,11 @@
     margin-bottom: 0.25rem;
   }
 
-  /* Plot section */
+  /* Plot section: fill leftover space but always shrink enough that the
+     buttons below stay on screen (sizing details live in plot.css, which
+     loads last) */
   .plot-section {
-    aspect-ratio: 1/2;
     width: 100%;
-    flex: 1 1 auto;
     margin: 0.5rem auto;
     border-radius: 8px; /* Restore border radius */
     overflow: hidden; /* Ensure content doesn't overflow */
@@ -45,6 +45,7 @@
   .game-layout {
     width: 100%;
     height: 100vh;
+    height: 100dvh;
     touch-action: manipulation; /* Improve touch responsiveness */
   }
 
@@ -71,6 +72,8 @@
   /* Button container for mobile */
   .button-container {
     margin-top: 0.5rem;
+    /* Keep buttons above the iOS home indicator */
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
   }
 
   button {

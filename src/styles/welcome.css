@@ -34,3 +34,58 @@
   max-height: 60vh;
   box-sizing: border-box;
 }
+
+/* Keep the scrollbar visible so users know there's more to read
+   (macOS/iOS overlay scrollbars auto-hide by default).
+   Firefox-only fallback: in Chrome/Safari these properties would
+   disable the ::-webkit-scrollbar styling below. */
+@supports not selector(::-webkit-scrollbar) {
+  .welcome-content {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.35) rgba(0, 0, 0, 0.08);
+  }
+}
+
+.welcome-content::-webkit-scrollbar {
+  width: 10px;
+}
+
+.welcome-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 5px;
+}
+
+.welcome-content::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.35);
+  border-radius: 5px;
+}
+
+/* Wrapper that anchors the bottom fade over the scrollable text */
+.scroll-fade-wrapper {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scroll-fade-wrapper .welcome-content {
+  min-height: 0;
+}
+
+/* Fade-out at the bottom signaling there is more content below;
+   hidden via JS once the user reaches the end */
+.scroll-fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(to bottom, transparent, var(--background-color));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.scroll-fade.visible {
+  opacity: 1;
+}

@@ -5,9 +5,9 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  ResponsiveContainer
+  ResponsiveContainer,
+  Customized
 } from 'recharts'
-import Image from 'next/image'
 import {
   FaArrowLeft,
   FaArrowRight,
@@ -106,16 +106,6 @@ const ScorePlot: React.FC<ScorePlotProps> = ({
         <span style={{ color: changeColor }}>{formattedChange}</span>)
       </div>
       <div className='plot-section'>
-        {image && (
-          <div className='image-background-container'>
-            <Image
-              src={image}
-              fill
-              alt='Plot background'
-              className='overlay-image'
-            />
-          </div>
-        )}
         <ResponsiveContainer width='100%' height='100%'>
           <LineChart
             data={points}
@@ -125,6 +115,43 @@ const ScorePlot: React.FC<ScorePlotProps> = ({
                 : { top: 5, right: 20, left: 20, bottom: 20 }
             }
           >
+            {/* Draw the background image inside the SVG using the chart's
+                computed plot-area offset, so it always sits exactly between
+                the axes regardless of screen size. Rendered first so the
+                line and axes paint on top of it. */}
+            {image && (
+              <Customized
+                key={image}
+                component={(props: {
+                  offset?: {
+                    left: number
+                    top: number
+                    width: number
+                    height: number
+                  }
+                }) => {
+                  const { offset } = props
+                  if (!offset) return null
+                  // Draw as a centered square: the advice images are square
+                  // SVG crops of larger montages, and a non-square viewport
+                  // would expose the cropped-out parts (e.g. quote text) in
+                  // the letterbox gutters.
+                  const side = Math.min(offset.width, offset.height)
+                  return (
+                    <image
+                      href={image}
+                      x={offset.left + (offset.width - side) / 2}
+                      y={offset.top + (offset.height - side) / 2}
+                      width={side}
+                      height={side}
+                      preserveAspectRatio='xMidYMid meet'
+                      opacity={0.7}
+                      pointerEvents='none'
+                    />
+                  )
+                }}
+              />
+            )}
             <XAxis
               dataKey='x'
               label={{

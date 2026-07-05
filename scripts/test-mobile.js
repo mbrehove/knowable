@@ -19,7 +19,7 @@ async function metrics (page, label) {
     const overflowY = doc.scrollHeight - window.innerHeight
     const overflowX = doc.scrollWidth - window.innerWidth
     const plot = document.querySelector('.plot-section')
-    const img = document.querySelector('.image-background-container img')
+    const img = document.querySelector('.recharts-surface image')
     const rect = el => {
       if (!el) return null
       const r = el.getBoundingClientRect()

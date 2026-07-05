@@ -35,7 +35,7 @@ const PhaseContent: React.FC<{
     return (
       <>
         <h1>
-          Knowable <br />
+          Knowable Strategy<br />
           Part 1: Innocence
         </h1>
         <div className='welcome-content'>
@@ -53,7 +53,7 @@ const PhaseContent: React.FC<{
   if (!score && phase > 0) {
     return (
       <>
-        <h1>Knowable</h1>
+        <h1>Knowable Strategy</h1>
         <p>Loading...</p>
       </>
     )
@@ -67,7 +67,7 @@ const PhaseContent: React.FC<{
   const percentileElement = percentile !== null && percentile !== undefined && (
     <p className='percentile'>
       You scored better than <strong>{Math.round(percentile)}%</strong> of
-      players, but comparison is the theif of joy. You did your best and that's
+      players, but comparison is the thief of joy. You did your best and that's
       what counts.
     </p>
   )
@@ -76,40 +76,38 @@ const PhaseContent: React.FC<{
   const levelsInPhase = phaseEnds[phase - 1] - (phase >= 2 ? phaseEnds[phase - 2] : 0)
   const levelsNeeded = Math.ceil(levelsInPhase * winFraction - 1e-9)
   const wonPhase = levelsWon !== undefined && levelsWon >= levelsNeeded
-  const winElement =
-    levelsWon !== undefined &&
-    (wonPhase ? (
-      <p className='phase-win'>
-        Congratulations — you beat <strong>{levelsWon}</strong> of the{' '}
-        {levelsInPhase} levels and <strong>won the phase!</strong>
-      </p>
-    ) : (
-      <p className='phase-win'>
-        You beat <strong>{levelsWon}</strong> of the {levelsInPhase} levels.
-        Beat {levelsNeeded} to win a phase.
-      </p>
-    ))
 
   if (phase === 1) {
     return (
       <>
         <h1>
-          Knowable
+          Knowable Strategy
           <br />
           Part 2: Training
         </h1>
         <div className='welcome-content'>
           <p>
-            You completed the <strong>Part 1: Innocence</strong> with a total
-            score of <strong>{totalScore}</strong> out of a possible{' '}
-            <strong>{totalOptimalScore}</strong>.
+            You completed <strong>Part 1: Innocence</strong> with a total score
+            of <strong>{totalScore}</strong> out of a possible{' '}
+            <strong>{totalOptimalScore}</strong>.{' '}
+            {levelsWon !== undefined &&
+              (wonPhase ? (
+                <span className='phase-win'>
+                  Congratulations! You won <strong>{levelsWon}</strong>{' '}
+                  of the {levelsInPhase} levels and we'll call that a <strong>success!</strong>
+                </span>
+              ) : (
+                <span className='phase-win'>
+                  You won <strong>{levelsWon}</strong> of the{' '}
+                  {levelsInPhase} levels. You can't live your life again, but you can play this game again and try to win {levelsNeeded}/{levelsInPhase} to make this part a success. 
+                </span>
+              ))}
           </p>
-          {winElement}
           {percentileElement}
           <p>
-            You've played all the levels and heard all the advie. But in life
+            You've played all the levels and heard all the advice. But in life
             it's not always clear which advice to follow. Even good advice in
-            the wrong situation is bad advice. In this next phase you'll have to
+            the wrong situation is bad advice. In this next part you'll have to
             figure out which of the levels you're playing and what advice to
             use. Don't worry, we'll start you off with just{' '}
             {phaseEnds[1] - phaseEnds[0]} bits of advice to choose from. Good
@@ -123,13 +121,24 @@ const PhaseContent: React.FC<{
     return (
       <>
         <h1>
-          Knowable
+          Knowable Strategy
           <br />
           Part 2: Experience
         </h1>
         <div className='welcome-content'>
-          {winElement}
           <p>
+            {levelsWon !== undefined &&
+              (wonPhase ? (
+                <span className='phase-win'>
+                  Congratulations! You won <strong>{levelsWon}</strong>{' '}
+                  of the {levelsInPhase} training levels. You're off to a strong start! Now for the real challenge. 
+                </span>
+              ) : (
+                <span className='phase-win'>
+                  You won <strong>{levelsWon}</strong> of the{' '}
+                  {levelsInPhase} training levels. 
+                </span>
+              ))}{' '}
             You're starting to get how this works now. It takes some time to
             figure out what advice to use. We all need to figure out what works
             for us by sorting through the noise. But the training wheels are off
@@ -143,7 +152,7 @@ const PhaseContent: React.FC<{
     return (
       <>
         <h1>
-          Knowable
+          Knowable Strategy
           <br />
           Part 3: Wisdom
         </h1>
@@ -151,14 +160,25 @@ const PhaseContent: React.FC<{
           <p>
             You completed <strong>Part 2: Experience</strong> with a total score
             of <strong>{totalScore}</strong> out of a possible{' '}
-            <strong>{totalOptimalScore}</strong>.
+            <strong>{totalOptimalScore}</strong>.{' '}
+            {levelsWon !== undefined &&
+              (wonPhase ? (
+                <span className='phase-win'>
+                  Congratulations! You won <strong>{levelsWon}</strong>{' '}
+                  of the {levelsInPhase} levels and we'll call that a <strong>success!</strong>
+                </span>
+              ) : (
+                <span className='phase-win'>
+                  You won <strong>{levelsWon}</strong> of the{' '}
+                  {levelsInPhase} levels. You can't live your life again, but you can play this game again and try to win {levelsNeeded}/{levelsInPhase} to make this part a success. 
+                </span>
+              ))}
           </p>
-          {winElement}
           {percentileElement}
           <p>
             So far you've been able to see the results of your choices pretty
             clearly. But life is messy, and it's hard to see how good the
-            choices you've made really are. In this final phase you might get a
+            choices you've made really are. In this final part you might get a
             point added or subtracted from your score every turn. Don't worry,
             it all evens out in the end. Good luck!
           </p>
@@ -170,7 +190,7 @@ const PhaseContent: React.FC<{
   return (
     <>
       <h1>
-        Knowable
+        Knowable Strategy
         <br />
         The End
       </h1>
@@ -178,9 +198,20 @@ const PhaseContent: React.FC<{
         <p>
           Congratulations! You completed <strong>Part 3: Wisdom</strong> with a
           score of <strong>{totalScore}</strong> out of a possible{' '}
-          <strong>{totalOptimalScore}</strong>.
+          <strong>{totalOptimalScore}</strong>.{' '}
+          {levelsWon !== undefined &&
+            (wonPhase ? (
+              <span className='phase-win'>
+                You won <strong>{levelsWon}</strong> of the{' '}
+                {levelsInPhase} levels, even with{' '} life&apos;s chao thrown in! That takes some doing. May you be as wise in life as you have been here. 
+              </span>
+            ) : (
+              <span className='phase-win'>
+                You succeeded at <strong>{levelsWon}</strong> of the{' '}
+                {levelsInPhase} levels. You can't live your life again, but you can play this game again and try to win {levelsNeeded}/{levelsInPhase} to make this part a success. 
+              </span>
+            ))}
         </p>
-        {winElement}
         {percentileElement}
         <p>I hope you enjoyed playing. Keep making good choices.</p>
       </div>
