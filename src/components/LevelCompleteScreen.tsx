@@ -124,7 +124,8 @@ const LevelCompleteScreen: React.FC<LevelCompleteScreenProps> = ({
     }
 
     fetchAndSubmitScore()
-  }, []) // ✅ Empty dependency array means run once when mounted
+    // hasSubmittedRef guarantees this only submits once per mount
+  }, [level_ind, version, level, currentScore, percentScore, accuracy, config.phase])
 
   // Add background color effect
   useEffect(() => {

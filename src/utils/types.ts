@@ -22,7 +22,7 @@ export interface AdviceQuote {
 
 export interface LevelConfig {
   scoringLogic: ScoringLogic
-  randomValues: Record<string, number>
+  randomValues: Record<string, number | string>
   description: Description
   maxSteps: number
   level_ind: number

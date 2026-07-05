@@ -6,7 +6,7 @@ import ScorePlot from './ScorePlot' // Assuming ScorePlot is a React component
 export interface LevelData {
   points: { x: number; y: number }[] // The points to bee plotted. x=turn y=score
   keyHistory: { key: string; time: number }[] //Histoy of keys pressed
-  randomValues: Record<string, number> // random values generated at the start of the level (ie, what keys are worth what)
+  randomValues: Record<string, number | string> // random values generated at the start of the level (ie, what keys are worth what)
   description: Description //Level description in jsx
   level_ind: number //What index in level config this level used. Different from level since level_index repeats as the user advances levels
   version: number //For distinguishing different level versions. (currently unused)
